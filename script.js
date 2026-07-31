@@ -77,38 +77,38 @@ const displayMovements = function(movements){
     containerMovements.insertAdjacentHTML("afterbegin",html);
   });
 };
-displayMovements(account1.movements);
+// displayMovements(account1.movements);
 
 
-const calcDisplayBalance = function(movements){
-  const balance = movements.reduce((acc, mov) => acc + mov, 0);
-  labelBalance.textContent = `${balance} €`;
+const calcDisplayBalance = function(acc){
+  acc.balance = acc.movements.reduce((acc, mov) => acc + mov, 0);
+  labelBalance.textContent = `${acc.balance} €`;
 };
-calcDisplayBalance(account1.movements);
+// calcDisplayBalance(account1.movements);
 
 
-const calcDisplaySummary = function(movements){
-  const incomes = movements
+const calcDisplaySummary = function(acc){
+  const incomes = acc.movements
     .filter(mov => mov>0)
     .reduce((acc, mov) => acc + mov, 0);
   labelSumIn.textContent = `${incomes}€`;
 
-  const out = movements
+  const out = acc.movements
     .filter(mov => mov<0)
     .reduce((acc, mov) => acc + mov, 0);
   labelSumOut.textContent = `${Math.abs(out)}€`;
 
-  const interest = movements
+  const interest = acc.movements
     .filter(mov => mov>0)
-    .map(deposit => (deposit*1.2)/100)
+    .map(deposit => (deposit*acc.interestRate)/100)
     .filter((int, i, arr) =>{
-      console.log(arr);
+      // console.log(arr);
       return int >= 1;
     })
     .reduce((acc, int) => acc+int, 0);
   labelSumInterest.textContent = `${interest}€`;
 };
-calcDisplaySummary(account1.movements);
+// calcDisplaySummary(account1.movements);
 
 
 
@@ -156,31 +156,111 @@ function createUsernames(accs){
     .toLowerCase()
     .split(" ")
     .map(name => name[0])
-    .join(" ");
+    .join("");
   }
 };
 
 createUsernames(accounts);
 // console.log(accounts);
 
+const updateUI = function(acc){
+  //Display movements
+    displayMovements(acc.movements);
+
+    //Display balance
+    calcDisplayBalance(acc);
+
+    //Display summary
+    calcDisplaySummary(acc);
+}
+
+
+let currentAccount;
+
+btnLogin.addEventListener('click', function(e){
+  e.preventDefault();
+
+  currentAccount = accounts.find(
+    acc => acc.username === inputLoginUsername.value
+  );
+  // console.log(currentAccount);
+
+  if(currentAccount?.pin === Number(inputLoginPin.value)){
+    //Display UI
+    labelWelcome.textContent = `Welcome back, ${
+      currentAccount.owner.split(' ')[0]
+    }`;
+    containerApp.style.opacity = 1;
+
+    // Clear input fields
+    inputLoginUsername.value = inputLoginPin.value = "";
+    inputLoginPin.blur();
+
+    updateUI(currentAccount);
+    
+  }
+
+});
+
+btnTransfer.addEventListener("click", function(e){
+  e.preventDefault();
+  const amount = Number(inputTransferAmount.value);
+  const receiverAcc = accounts.find(
+    acc => acc.username === inputTransferTo.value
+  );
+  inputTransferAmount.value = inputTransferTo.value = "";
+
+  if(
+    amount > 0 && 
+    receiverAcc &&
+    currentAccount.balance >= amount &&
+    receiverAcc?.username !== currentAccount.username
+  ){
+    currentAccount.movements.push(-amount);
+    receiverAcc.movements.push(amount);
+
+    updateUI(currentAccount);
+  }
+});
+
+
+btnClose.addEventListener("click", function(e){
+  e.preventDefault();
+
+  if(
+    inputCloseUsername.value === currentAccount.username &&
+    Number(inputClosePin.value) === currentAccount.pin
+  ){
+    const index = accounts.findIndex(
+      acc=> acc.username === currentAccount.username
+    );
+    accounts.splice(index,1);
+
+    containerApp.style.opacity = 0;
+  }
+
+  inputCloseUsername.value = inputClosePin.value = "";
+});
+
+
 
 /////////////////////////////////////////////////
 /////////////////////////////////////////////////
 // LECTURES
 
-const currencies = new Map([
-  ['USD', 'United States dollar'],
-  ['EUR', 'Euro'],
-  ['GBP', 'Pound sterling'],
-]);
+// const currencies = new Map([
+//   ['USD', 'United States dollar'],
+//   ['EUR', 'Euro'],
+//   ['GBP', 'Pound sterling'],
+// ]);
 
-const movements = [200, 450, -400, 3000, -650, -130, 70, 1300];
+// const movements = [200, 450, -400, 3000, -650, -130, 70, 1300];
 
 /////////////////////////////////////////////////
 
-const deposits = movements.filter(function(mov, i, arr){
-  return mov > 0;
-});
+// const deposits = movements.filter(function(mov, i, arr){
+//   return mov > 0;
+// });
 // console.log(movements);
 // console.log(deposits);
 
@@ -189,20 +269,28 @@ const deposits = movements.filter(function(mov, i, arr){
 // for(const mov of movements) if(mov > 0) depositsFor.push(mov);
 // console.log(deposit);
 
-const withdrawls = movements.filter(mov => mov < 0);
+// const withdrawls = movements.filter(mov => mov < 0);
 // console.log(withdrawls);
 
-const eurToUSD = 1.1;
-console.log(movements);
+// const eurToUSD = 1.1;
+// console.log(movements);
 
 //Pipeline
-const totalDepositsUSD = movements
-  .filter(mov => mov>0)
-  .map((mov, i, arr) => {
-    return mov * eurToUSD;
-  })
-  .reduce((acc, mov) => acc + mov, 0);
-console.log(totalDepositsUSD);
+// const totalDepositsUSD = movements
+  // .filter(mov => mov>0)
+  // .map((mov, i, arr) => {
+  //   return mov * eurToUSD;
+  // })
+  // .reduce((acc, mov) => acc + mov, 0);
+// console.log(totalDepositsUSD);
 
 
 
+// const firstWithdrawl = movements.find(mov => mov<0);
+// console.log(movements);
+// console.log(firstWithdrawl);
+
+// console.log(accounts);
+
+// const account = accounts.find(acc => acc.owner === "Jessica Davis");
+// console.log(account);
