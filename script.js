@@ -224,6 +224,19 @@ btnTransfer.addEventListener("click", function(e){
 });
 
 
+btnLoan.addEventListener("click", function(e){
+  e.preventDefault();
+
+  const amount = Number(inputLoanAmount.value);
+
+  if(amount > 0 && currentAccount.movements.some(mov => mov >= amount * 0.1)){
+    currentAccount.movements.push(amount);
+
+    updateUI(currentAccount);
+  }
+  inputLoanAmount.value = "";
+});
+
 btnClose.addEventListener("click", function(e){
   e.preventDefault();
 
@@ -254,7 +267,7 @@ btnClose.addEventListener("click", function(e){
 //   ['GBP', 'Pound sterling'],
 // ]);
 
-// const movements = [200, 450, -400, 3000, -650, -130, 70, 1300];
+const movements = [200, 450, -400, 3000, -650, -130, 70, 1300];
 
 /////////////////////////////////////////////////
 
@@ -294,3 +307,37 @@ btnClose.addEventListener("click", function(e){
 
 // const account = accounts.find(acc => acc.owner === "Jessica Davis");
 // console.log(account);
+
+// console.log(movements);
+// const lastWithdrawl = movements.findLast(mov => mov < 0);
+// console.log(lastWithdrawl);
+
+// const latestLargeMovementIndex = movements.findLastIndex(
+//   mov => Math.abs(mov) > 1000
+// );
+
+// console.log(latestLargeMovementIndex);
+// console.log(
+//   `Your latest large movement was ${
+//     movements.length - latestLargeMovementIndex
+//   } movements ago`
+// );
+
+console.log(movements);
+console.log(movements.includes(-130));
+
+console.log(movements.some(mov => mov === -130));
+
+const anyDeposits = movements.some(mov => mov > 0);
+console.log(anyDeposits);
+
+console.log(movements.every(mov => mov > 0));
+console.log(account4.movements.every(mov => mov > 0));
+
+const deposit = mov => mov > 0;
+console.log(movements.some(deposit));
+console.log(movements.every(deposit));
+console.log(movements.filter(deposit));
+
+
+
